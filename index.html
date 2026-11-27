@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Sowcarpet Food Crawl 🍬</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: "Poppins", Arial, sans-serif;
+      background: linear-gradient(160deg, #fff4d9 0%, #ffdca3 45%, #ffb47a 100%);
+      padding: 20px 0;
+      overflow-x: hidden;
+    }
+
+    /* ---------------- FOOD BACKGROUND ---------------- */
+
+    #foodLayer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .food {
+      position: absolute;
+      transform: rotate(var(--rot));
+      animation: wobble 6s ease-in-out infinite;
+      filter: drop-shadow(0 4px 4px rgba(90, 40, 10, 0.18));
+    }
+
+    /* ---------------- CARD ---------------- */
+
+    .card {
+      width: 90%;
+      max-width: 500px;
+      min-height: 400px;
+      padding: 40px 30px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 3px solid #ffcf99;
+      border-radius: 30px;
+      box-shadow: 0 20px 50px rgba(130, 60, 40, 0.3);
+      text-align: center;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1;
+    }
+
+    /* ---------------- QUESTION ---------------- */
+
+    #questionScreen {
+      width: 100%;
+    }
+
+    .main-emoji {
+      font-size: 60px;
+      margin-bottom: 10px;
+      animation: float 2s ease-in-out infinite;
+    }
+
+    h1 {
+      margin: 10px 0;
+      font-size: 30px;
+      color: #6b3e26;
+      font-weight: 600;
+    }
+
+    .question-text {
+      margin-top: 12px;
+      font-size: 17px;
+      color: #7a5a48;
+      line-height: 1.5;
+    }
+
+    .menu {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .chip {
+      padding: 6px 12px;
+      border-radius: 20px;
+      background: #fff1e0;
+      color: #b5541c;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px dashed #ffb37a;
+    }
+
+    /* ---------------- NAME INPUT ---------------- */
+
+    #nameInput {
+      width: 100%;
+      margin-top: 20px;
+      padding: 12px 16px;
+      border-radius: 20px;
+      border: 2px solid #ffd6b3;
+      font-family: inherit;
+      font-size: 16px;
+      color: #6b3e26;
+      outline: none;
+      text-align: center;
+    }
+
+    #nameInput:focus {
+      border-color: #ff8c42;
+    }
+
+    /* ---------------- BUTTON AREA ---------------- */
+
+    .buttons {
+      width: 100%;
+      height: 150px;
+      margin-top: 20px;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 25px;
+    }
+
+    /* ---------------- COMMON BUTTON ---------------- */
+
+    button {
+      border: none;
+      padding: 14px 30px;
+      border-radius: 30px;
+      font-size: 17px;
+      font-family: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    /* ---------------- YES BUTTON ---------------- */
+
+    #yesBtn {
+      background: #ff8c42;
+      color: white;
+      box-shadow: 0 8px 20px rgba(255, 140, 66, 0.4);
+      margin-right: 130px;
+      z-index: 2;
+    }
+
+    #yesBtn:hover {
+      transform: scale(1.08);
+      box-shadow: 0 10px 25px rgba(255, 140, 66, 0.5);
+    }
+
+    #yesBtn:active {
+      transform: scale(0.96);
+    }
+
+    /* ---------------- NO BUTTON ---------------- */
+
+    #noBtn {
+      position: absolute;
+      left: calc(50% + 30px);
+      top: 50%;
+      transform: translateY(-50%);
+      background: #eeeeef;
+      color: #686868;
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+      z-index: 3;
+      transition: left 0.25s ease, top 0.25s ease;
+    }
+
+    /* ---------------- SUCCESS SCREEN ---------------- */
+
+    .success {
+      display: none;
+      width: 100%;
+      text-align: center;
+    }
+
+    .success-heart {
+      font-size: 70px;
+      margin-bottom: 10px;
+      animation: heartbeat 1.2s infinite;
+    }
+
+    .success h1 {
+      color: #ff6b35;
+      font-size: 32px;
+    }
+
+    .success-text {
+      color: #7a5a48;
+      font-size: 17px;
+      line-height: 1.7;
+      margin-top: 15px;
+    }
+
+    /* ---------------- ANIMATIONS ---------------- */
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.18); }
+    }
+
+    @keyframes wobble {
+      0%, 100% { transform: translateY(0) rotate(var(--rot)); }
+      50% { transform: translateY(-8px) rotate(calc(var(--rot) + 8deg)); }
+    }
+
+    /* ---------------- MOBILE ---------------- */
+
+    @media (max-width: 500px) {
+      .card {
+        min-height: 380px;
+        padding: 32px 20px;
+      }
+
+      h1 {
+        font-size: 25px;
+      }
+
+      .question-text {
+        font-size: 15px;
+      }
+
+      .main-emoji {
+        font-size: 50px;
+      }
+
+      button {
+        padding: 12px 24px;
+        font-size: 15px;
+      }
+
+      .buttons {
+        height: 160px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ================= FOOD SVG LIBRARY ================= -->
+
+  <svg width="0" height="0" style="position: absolute;" aria-hidden="true">
+
+    <symbol id="samosa" viewBox="0 0 100 100">
+      <path d="M50 12 L88 82 Q50 94 12 82 Z" fill="#f0b04a" stroke="#a8601a" stroke-width="4" stroke-linejoin="round" />
+      <path d="M50 14 L50 88" stroke="#c97c25" stroke-width="3" />
+      <circle cx="34" cy="66" r="2.5" fill="#a8601a" />
+      <circle cx="63" cy="58" r="2.5" fill="#a8601a" />
+      <circle cx="58" cy="76" r="2.5" fill="#a8601a" />
+      <circle cx="42" cy="48" r="2" fill="#a8601a" />
+    </symbol>
+
+    <symbol id="jalebi" viewBox="0 0 100 100">
+      <path d="M50 50 m-4 0 a4 4 0 1 1 8 0 a10 10 0 1 1 -20 0 a16 16 0 1 1 32 0 a22 22 0 1 1 -44 0 a28 28 0 1 1 56 0"
+        fill="none" stroke="#ff8c1a" stroke-width="9" stroke-linecap="round" />
+      <path d="M50 50 m-4 0 a4 4 0 1 1 8 0 a10 10 0 1 1 -20 0 a16 16 0 1 1 32 0 a22 22 0 1 1 -44 0 a28 28 0 1 1 56 0"
+        fill="none" stroke="#ffd27a" stroke-width="3" stroke-linecap="round" />
+    </symbol>
+
+    <symbol id="ladoo" viewBox="0 0 100 100">
+      <circle cx="32" cy="66" r="20" fill="#f7a823" stroke="#c77a0a" stroke-width="3" />
+      <circle cx="68" cy="66" r="20" fill="#f7a823" stroke="#c77a0a" stroke-width="3" />
+      <circle cx="50" cy="36" r="20" fill="#ffb93b" stroke="#c77a0a" stroke-width="3" />
+      <g fill="#fff6e0">
+        <ellipse cx="44" cy="30" rx="2" ry="1.2" />
+        <ellipse cx="56" cy="40" rx="2" ry="1.2" />
+        <ellipse cx="26" cy="62" rx="2" ry="1.2" />
+        <ellipse cx="38" cy="72" rx="2" ry="1.2" />
+        <ellipse cx="72" cy="60" rx="2" ry="1.2" />
+        <ellipse cx="64" cy="74" rx="2" ry="1.2" />
+      </g>
+    </symbol>
+
+    <symbol id="panipuri" viewBox="0 0 100 100">
+      <circle cx="32" cy="48" r="14" fill="#e9b46a" stroke="#b67a35" stroke-width="3" />
+      <ellipse cx="32" cy="42" rx="6" ry="3" fill="#7a4a1d" />
+      <circle cx="54" cy="42" r="14" fill="#efbd75" stroke="#b67a35" stroke-width="3" />
+      <ellipse cx="54" cy="36" rx="6" ry="3" fill="#4caf50" />
+      <circle cx="72" cy="50" r="12" fill="#e9b46a" stroke="#b67a35" stroke-width="3" />
+      <ellipse cx="72" cy="45" rx="5" ry="2.5" fill="#7a4a1d" />
+      <path d="M10 55 Q50 105 90 55 Z" fill="#c0392b" stroke="#7d2017" stroke-width="3" stroke-linejoin="round" />
+      <path d="M22 66 Q50 80 78 66" fill="none" stroke="#f5b041" stroke-width="3" stroke-dasharray="4 4" />
+    </symbol>
+
+    <symbol id="chai" viewBox="0 0 100 100">
+      <path d="M38 28 q-6 -8 0 -16 M52 28 q-6 -8 0 -16 M66 28 q-6 -8 0 -16" fill="none" stroke="#ffffff"
+        stroke-width="3" stroke-linecap="round" opacity="0.9" />
+      <path d="M28 40 L72 40 L64 88 Q50 92 36 88 Z" fill="#b5652b" stroke="#7a3f17" stroke-width="3"
+        stroke-linejoin="round" />
+      <ellipse cx="50" cy="40" rx="22" ry="6" fill="#d9a066" stroke="#7a3f17" stroke-width="3" />
+      <path d="M33 60 L67 60" stroke="#8e4a1f" stroke-width="2" />
+    </symbol>
+
+    <symbol id="kulfi" viewBox="0 0 100 100">
+      <rect x="46" y="66" width="8" height="28" rx="3" fill="#d9a066" stroke="#a8743e" stroke-width="2" />
+      <path d="M32 30 Q32 12 50 12 Q68 12 68 30 L68 66 Q68 72 62 72 L38 72 Q32 72 32 66 Z" fill="#fbe7b5"
+        stroke="#d4a24c" stroke-width="3" />
+      <circle cx="42" cy="28" r="3" fill="#7cb342" />
+      <circle cx="56" cy="36" r="3" fill="#7cb342" />
+      <circle cx="46" cy="50" r="3" fill="#e57373" />
+      <circle cx="58" cy="58" r="3" fill="#7cb342" />
+    </symbol>
+
+    <symbol id="jamun" viewBox="0 0 100 100">
+      <ellipse cx="50" cy="54" rx="38" ry="8" fill="#f5c26b" />
+      <circle cx="34" cy="50" r="13" fill="#7b2d12" />
+      <circle cx="58" cy="46" r="14" fill="#8a3415" />
+      <circle cx="72" cy="54" r="10" fill="#7b2d12" />
+      <circle cx="30" cy="45" r="3" fill="#c46a3a" />
+      <circle cx="54" cy="40" r="3.5" fill="#c46a3a" />
+      <path d="M12 54 Q50 102 88 54 Z" fill="#ffffff" stroke="#e0b07a" stroke-width="3" stroke-linejoin="round" />
+      <path d="M24 66 Q50 82 76 66" fill="none" stroke="#5dade2" stroke-width="3" />
+    </symbol>
+
+    <symbol id="chaat" viewBox="0 0 100 100">
+      <ellipse cx="50" cy="64" rx="42" ry="17" fill="#6fa83a" stroke="#3f6e1c" stroke-width="3" />
+      <path d="M18 62 Q50 22 82 62 Z" fill="#fbf3e2" stroke="#e8d7b5" stroke-width="2" />
+      <path d="M26 52 Q38 44 50 52 T74 52" fill="none" stroke="#2e7d32" stroke-width="3" stroke-linecap="round" />
+      <path d="M30 58 Q42 50 54 58 T76 56" fill="none" stroke="#8d4e2a" stroke-width="3" stroke-linecap="round" />
+      <g stroke="#f9c74f" stroke-width="2.5" stroke-linecap="round">
+        <path d="M40 38 l4 3" />
+        <path d="M50 34 l-3 4" />
+        <path d="M58 40 l4 -2" />
+        <path d="M46 46 l5 1" />
+        <path d="M34 48 l3 -3" />
+      </g>
+      <circle cx="44" cy="42" r="2.5" fill="#d81b60" />
+      <circle cx="56" cy="47" r="2.5" fill="#d81b60" />
+      <circle cx="38" cy="54" r="2.5" fill="#d81b60" />
+      <circle cx="64" cy="52" r="2.5" fill="#d81b60" />
+    </symbol>
+
+    <symbol id="katli" viewBox="0 0 100 100">
+      <path d="M50 14 L86 50 L50 86 L14 50 Z" fill="#f5e6c8" stroke="#c9b28a" stroke-width="3" stroke-linejoin="round" />
+      <path d="M50 24 L76 50 L50 76 L24 50 Z" fill="none" stroke="#e2e2e2" stroke-width="2" />
+      <path d="M38 44 L48 34 M52 66 L62 56" stroke="#ffffff" stroke-width="3" stroke-linecap="round" />
+    </symbol>
+
+    <symbol id="chilli" viewBox="0 0 100 100">
+      <path d="M70 22 Q60 70 22 84 Q30 78 40 62 Q52 42 60 26 Z" fill="#e53935" stroke="#a31515" stroke-width="3"
+        stroke-linejoin="round" />
+      <path d="M60 26 Q66 16 78 14 Q72 20 70 24 Z" fill="#43a047" stroke="#2e7d32" stroke-width="3"
+        stroke-linejoin="round" />
+    </symbol>
+
+  </svg>
+
+  <div id="foodLayer"></div>
+
+  <!-- ================= QUESTION SCREEN ================= -->
+
+  <div class="card">
+
+    <div id="questionScreen">
+
+      <div class="main-emoji">🍬🥟</div>
+
+      <h1>Sowcarpet Food Crawl?</h1>
+
+      <p class="question-text">
+        Walk the lanes, eat everything, no plans, just vibes 😋
+        <br>
+        📅 <strong>Dec 5</strong> · ⏰ timing TBA
+      </p>
+
+      <div class="menu">
+        <span class="chip">🍮 Sweets</span>
+        <span class="chip">🥙 Chaat</span>
+        <span class="chip">🥔 Samosa</span>
+        <span class="chip">🍥 Jalebi</span>
+        <span class="chip">🫓 Kachori</span>
+        <span class="chip">🥛 Lassi</span>
+        <span class="chip">🍦 Kulfi</span>
+      </div>
+
+      <input type="text" id="nameInput" placeholder="What's your name? 🤔" autocomplete="off" />
+
+      <div class="buttons">
+        <button id="yesBtn">I'm hungry 🤤</button>
+        <button id="noBtn">No 🙈</button>
+      </div>
+
+    </div>
+
+    <!-- ================= SUCCESS SCREEN ================= -->
+
+    <div id="successScreen" class="success">
+
+      <div class="success-heart">🤤</div>
+
+      <h1>Yayyy! 🎉</h1>
+
+      <p class="success-text">
+        Come with an empty stomach 😎
+        <br>
+        See you on <strong>Dec 5</strong> 📅
+        <br>
+        Timing will be informed later ✨
+      </p>
+
+    </div>
+
+  </div>
+
+  <!-- ================= JAVASCRIPT ================= -->
+
+  <script>
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const questionScreen = document.getElementById("questionScreen");
+    const successScreen = document.getElementById("successScreen");
+    const buttonArea = document.querySelector(".buttons");
+    const nameInput = document.getElementById("nameInput");
+
+    /* ---------------- FOOD BACKGROUND ---------------- */
+
+    const FOODS = ["samosa", "jalebi", "ladoo", "panipuri", "chai", "kulfi", "jamun", "chaat", "katli", "chilli"];
+    const foodLayer = document.getElementById("foodLayer");
+    const SVG_NS = "http://www.w3.org/2000/svg";
+
+    function scatterFood() {
+      foodLayer.innerHTML = "";
+
+      const cell = window.innerWidth < 500 ? 80 : 115;
+      const cols = Math.ceil(window.innerWidth / cell);
+      const rows = Math.ceil(window.innerHeight / cell);
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const size = cell * (0.55 + Math.random() * 0.3);
+          const svg = document.createElementNS(SVG_NS, "svg");
+          const use = document.createElementNS(SVG_NS, "use");
+
+          // Offset each row so the same snack doesn't line up in columns.
+          use.setAttribute("href", "#" + FOODS[(r * 3 + c) % FOODS.length]);
+          svg.appendChild(use);
+          svg.setAttribute("class", "food");
+          svg.setAttribute("viewBox", "0 0 100 100");
+          svg.style.width = size + "px";
+          svg.style.height = size + "px";
+          svg.style.left = c * cell + Math.random() * (cell - size) + "px";
+          svg.style.top = r * cell + Math.random() * (cell - size) + "px";
+          svg.style.setProperty("--rot", Math.round(Math.random() * 50 - 25) + "deg");
+          svg.style.animationDelay = -Math.random() * 6 + "s";
+
+          foodLayer.appendChild(svg);
+        }
+      }
+    }
+
+    let resizeTimeout;
+    window.addEventListener("resize", function () {
+      clearTimeout(resizeTimeout);
+      resizeTimeout = setTimeout(scatterFood, 200);
+    });
+
+    scatterFood();
+
+    /* -----------------------------------------
+       GOOGLE FORM CONFIG
+
+       1. Open your Google Form -> ⋮ menu ->
+          "Get pre-filled link" -> fill a dummy
+          answer -> "Get link".
+       2. Copy that URL. Replace "viewform"
+          with "formResponse" -> that's FORM_ACTION.
+       3. In that same URL you'll see something
+          like entry.123456789=Dummy -> that
+          number is NAME_ENTRY_ID.
+    ----------------------------------------- */
+
+    const FORM_ACTION =
+      "https://docs.google.com/forms/d/e/1FAIpQLSdZmH8oZytQNBxR6OSIo0TlXYvezSq-VRK5tdBs9JCOi5vPSQ/formResponse";
+
+    const NAME_ENTRY_ID = "entry.1780254190";
+
+    function submitNameToGoogleForm(name) {
+      const formData = new FormData();
+      formData.append(NAME_ENTRY_ID, name);
+
+      // Google Forms doesn't send CORS headers, so "no-cors" just fires the request.
+      fetch(FORM_ACTION, {
+        method: "POST",
+        mode: "no-cors",
+        body: formData,
+      }).catch(function () {});
+    }
+
+    /* ---------------- NO BUTTON MOVEMENT ---------------- */
+
+    let moveTimeout;
+
+    function moveNoButton() {
+      clearTimeout(moveTimeout);
+
+      const maxX = buttonArea.clientWidth - noBtn.offsetWidth;
+      const maxY = buttonArea.clientHeight - noBtn.offsetHeight;
+
+      noBtn.style.left = `${Math.random() * maxX}px`;
+      noBtn.style.top = `${Math.random() * maxY}px`;
+      noBtn.style.transform = "none";
+    }
+
+    // Desktop: let the cursor reach the button, then dodge.
+    noBtn.addEventListener("mouseenter", function () {
+      clearTimeout(moveTimeout);
+      moveTimeout = setTimeout(moveNoButton, 400);
+    });
+
+    // Mobile: dodge immediately on touch.
+    noBtn.addEventListener("touchstart", function (event) {
+      event.preventDefault();
+      moveNoButton();
+    });
+
+    noBtn.addEventListener("click", function (event) {
+      event.preventDefault();
+      moveNoButton();
+    });
+
+    /* ---------------- YES BUTTON ---------------- */
+
+    yesBtn.addEventListener("click", function () {
+      const name = nameInput.value.trim();
+
+      if (!name) {
+        nameInput.focus();
+        nameInput.style.borderColor = "#ff4d6d";
+        return;
+      }
+
+      submitNameToGoogleForm(name);
+
+      questionScreen.style.display = "none";
+      noBtn.style.display = "none";
+      successScreen.style.display = "block";
+    });
+  </script>
+
+</body>
+
+</html>
